@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countdown to Ramadan | العد التنازلي لشهر رمضان</title>
+<meta name="description" content="A live countdown in days, hours, minutes and seconds to the start of Ramadan, in English and Arabic.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,300;9..144,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0f1530;
+    --night-deep: #080c1f;
+    --gold: #e3b95a;
+    --gold-soft: #b8943f;
+    --ivory: #f3ecd9;
+    --mist: #9aa3c4;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --arabic: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.25rem;
+    background: radial-gradient(ellipse at 50% 0%, #1b2552 0%, var(--night) 45%, var(--night-deep) 100%);
+    color: var(--ivory);
+    font-family: var(--serif);
+    overflow-x: hidden;
+  }
+
+  main { width: 100%; max-width: 880px; text-align: center; }
+
+  .moon {
+    width: 84px; height: 84px;
+    margin: 0 auto 1.25rem;
+    filter: drop-shadow(0 0 18px rgba(227, 185, 90, 0.45));
+  }
+
+  .ar { font-family: var(--arabic); direction: rtl; }
+
+  .title-ar {
+    font-size: clamp(2.6rem, 9vw, 4.2rem);
+    line-height: 1.2;
+    color: var(--gold);
+  }
+  .title-en {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: var(--ivory);
+  }
+
+  .sub { margin-top: 1.1rem; color: var(--mist); }
+  .sub .en { font-size: clamp(1rem, 3vw, 1.25rem); }
+  .sub .ar { font-size: clamp(1.1rem, 3.4vw, 1.4rem); margin-top: 0.1rem; }
+
+  .timer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(0.5rem, 2.5vw, 1.5rem);
+    margin: clamp(1.75rem, 5vw, 3rem) 0 1.75rem;
+    direction: ltr;
+  }
+
+  .unit {
+    padding: clamp(1rem, 4vw, 2rem) 0.25rem;
+    border-top: 1px solid var(--gold-soft);
+    border-bottom: 1px solid rgba(184, 148, 63, 0.35);
+  }
+
+  .num {
+    display: block;
+    font-weight: 500;
+    font-size: clamp(2.4rem, 11vw, 5.8rem);
+    line-height: 1;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .label { display: block; margin-top: 0.7rem; color: var(--mist); }
+  .label .en { display: block; font-size: clamp(0.8rem, 2.4vw, 1rem); }
+  .label .ar { display: block; font-size: clamp(0.95rem, 2.8vw, 1.2rem); margin-top: 0.1rem; }
+
+  .date { color: var(--mist); }
+  .date .en { font-size: clamp(0.95rem, 2.6vw, 1.1rem); }
+  .date .ar { font-size: clamp(1.05rem, 3vw, 1.25rem); margin-top: 0.15rem; }
+  .date strong { color: var(--ivory); font-weight: 500; }
+
+  .note { margin-top: 0.9rem; color: #6f78a0; }
+  .note .en { font-size: 0.85rem; }
+  .note .ar { font-size: 1rem; }
+
+  .arrived { display: none; }
+  body.done .timer, body.done .date, body.done .note, body.done .sub { display: none; }
+  body.done .arrived { display: block; margin-top: 2.5rem; }
+  .arrived .title-ar { font-size: clamp(3rem, 12vw, 5.5rem); }
+  .arrived .title-en { margin-top: 0.4rem; }
+  .arrived p { margin-top: 0.75rem; color: var(--mist); }
+  .arrived p.ar { font-size: 1.3rem; }
+  .arrived p.en { font-size: 1.1rem; }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  .stars i {
+    position: absolute; width: 2px; height: 2px;
+    border-radius: 50%; background: var(--ivory); opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stars i { animation: twinkle 4s ease-in-out infinite; }
+    .stars i:nth-child(2n) { animation-duration: 6s; animation-delay: 1s; }
+    .stars i:nth-child(3n) { animation-duration: 5s; animation-delay: 2s; }
+    @keyframes twinkle { 50% { opacity: 0.12; } }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<main>
+  <svg class="moon" viewBox="0 0 100 100" role="img" aria-label="Crescent moon">
+    <defs>
+      <mask id="cut">
+        <rect width="100" height="100" fill="#fff"/>
+        <circle cx="62" cy="42" r="34" fill="#000"/>
+      </mask>
+    </defs>
+    <circle cx="50" cy="52" r="38" fill="#e3b95a" mask="url(#cut)"/>
+  </svg>
+
+  <div class="title-ar ar" lang="ar">رمضان كريم</div>
+  <div class="title-en">Ramadan Kareem</div>
+
+  <div class="sub">
+    <div class="en">Time left until Ramadan begins</div>
+    <div class="ar" lang="ar">الوقت المتبقي لبداية شهر رمضان</div>
+  </div>
+
+  <div class="timer" id="timer" role="timer" aria-live="off">
+    <div class="unit"><span class="num" id="days">--</span>
+      <span class="label"><span class="en">Days</span><span class="ar" lang="ar">أيام</span></span></div>
+    <div class="unit"><span class="num" id="hours">--</span>
+      <span class="label"><span class="en">Hours</span><span class="ar" lang="ar">ساعات</span></span></div>
+    <div class="unit"><span class="num" id="minutes">--</span>
+      <span class="label"><span class="en">Minutes</span><span class="ar" lang="ar">دقائق</span></span></div>
+    <div class="unit"><span class="num" id="seconds">--</span>
+      <span class="label"><span class="en">Seconds</span><span class="ar" lang="ar">ثوانٍ</span></span></div>
+  </div>
+
+  <div class="date">
+    <div class="en">Expected start: <strong id="dateEn"></strong></div>
+    <div class="ar" lang="ar">البداية المتوقعة: <strong id="dateAr"></strong></div>
+  </div>
+
+  <div class="note">
+    <div class="en">The exact day depends on the moon sighting.</div>
+    <div class="ar" lang="ar">يعتمد اليوم الدقيق على رؤية الهلال.</div>
+  </div>
+
+  <div class="arrived" id="arrived">
+    <div class="title-ar ar" lang="ar">رمضان مبارك</div>
+    <div class="title-en">Ramadan Mubarak</div>
+    <p class="en">The holy month has begun.</p>
+    <p class="ar" lang="ar">بدأ الشهر الفضيل.</p>
+  </div>
+</main>
+
+<script>
+  // ====== EDIT THIS LINE to change the date ======
+  // Format: new Date(year, monthNumber, day, hour, minute)
+  // IMPORTANT: months start at 0 (January = 0, February = 1, March = 2 ...)
+  // Ramadan 2027 is expected to begin around 8 February 2027.
+  const TARGET = new Date(2027, 1, 8, 0, 0, 0);
+  // ===============================================
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const fmt = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+
+  $("dateEn").textContent = TARGET.toLocaleDateString("en-GB", fmt);
+  // Arabic month names, regular (Western) digits, Gregorian calendar
+  $("dateAr").textContent = TARGET.toLocaleDateString("ar-u-nu-latn-ca-gregory", fmt);
+
+  function tick() {
+    const diff = TARGET - new Date();
+    if (diff <= 0) {
+      document.body.classList.add("done");
+      clearInterval(timerId);
+      return;
+    }
+    const t = Math.floor(diff / 1000);
+    $("days").textContent    = Math.floor(t / 86400);
+    $("hours").textContent   = pad(Math.floor((t % 86400) / 3600));
+    $("minutes").textContent = pad(Math.floor((t % 3600) / 60));
+    $("seconds").textContent = pad(t % 60);
+  }
+
+  tick();
+  const timerId = setInterval(tick, 1000);
+
+  const stars = $("stars");
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement("i");
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.transform = "scale(" + (0.6 + Math.random() * 1.2).toFixed(2) + ")";
+    stars.appendChild(s);
+  }
+</script>
+</body>
+</html>
